@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Detail Buku | Get The Book</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Gelasio:wght@600;700&family=Instrument+Sans:wght@400;500;600;700&family=Red+Hat+Mono:wght@500&display=swap"
+    rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+    rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+
+<body>
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <div class="brand-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path>
+            <path d="M8 7h8"></path>
+            <path d="M8 11h6"></path>
+          </svg>
+        </div>
+        <h1 class="brand">Get The Book</h1>
+      </div>
+
+      <div class="topbar-actions">
+        <!-- Tombol Notifikasi -->
+        <button type="button" class="notif-btn" aria-label="Notifikasi" onclick="alert('Belum ada notifikasi baru.')">
+          <span class="material-symbols-outlined">notifications</span>
+          <span class="notif-dot"></span>
+        </button>
+
+        <!-- Custom Profile Pill (mengontrol #userSelect yang disembunyikan) -->
+        <div class="user-menu-wrap">
+          <button id="userMenuBtn" type="button" class="user-pill" aria-haspopup="true" aria-expanded="false">
+            <span id="userAvatar" class="user-avatar">R</span>
+            <span id="userShortName" class="user-pill-name">Rakha</span>
+            <span class="material-symbols-outlined user-pill-chevron">expand_more</span>
+          </button>
+
+          <div id="userDropdown" class="user-dropdown hidden">
+            <button type="button" class="user-option active" data-user-id="1">
+              <span class="user-avatar sm">R</span>
+              <span>
+                <strong>Rakha Aldo</strong>
+                <small>Peminjam</small>
+              </span>
+            </button>
+            <button type="button" class="user-option" data-user-id="2">
+              <span class="user-avatar sm">B</span>
+              <span>
+                <strong>Budi Santoso</strong>
+                <small>Peminjam</small>
+              </span>
+            </button>
+            <button type="button" class="user-option" data-user-id="3">
+              <span class="user-avatar sm">S</span>
+              <span>
+                <strong>Siti Lestari</strong>
+                <small>Peminjam · tanpa pinjaman</small>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Select asli disembunyikan agar app.js tetap berjalan normal -->
+        <select id="userSelect" class="hidden" aria-label="Pilih akun simulasi">
+          <option value="1">1 — Rakha Aldo (Peminjam)</option>
+          <option value="2">2 — Budi Santoso (Peminjam)</option>
+          <option value="3">3 — Siti Lestari (Peminjam · tanpa pinjaman)</option>
+        </select>
+        <span id="userHint" class="user-hint hidden"></span>
+      </div>
+    </div>
+  </header>
+
+  <!-- APP SHELL: SIDEBAR KIRI + KONTEN KANAN -->
+  <div class="app-shell">
+
+    <!-- SIDEBAR NAVIGASI & DAFTAR BUKU -->
+    <aside class="sidebar">
+      <nav class="side-nav">
+        <a href="#" class="nav-item">
+          <span class="material-symbols-outlined">home</span>
+          <span>Beranda</span>
+        </a>
+        <a href="#" class="nav-item active" aria-current="page">
+          <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">local_library</span>
+          <span>Library</span>
+        </a>
+        <a href="#" class="nav-item">
+          <span class="material-symbols-outlined">person</span>
+          <span>Profil</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-divider"></div>
+
+      <div class="sidebar-books">
+        <div class="panel-header">
+          <h2>Rekomendasi Buku</h2>
+          <button id="refreshBtn" type="button" class="btn btn-ghost btn-sm hidden">Muat Ulang</button>
+        </div>
+        <div id="bookList" class="book-list">
+          <p class="muted">Memuat rekomendasi buku...</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN READING CANVAS -->
+    <main class="main-canvas">
+      <div class="canvas-inner">
+
+        <!-- Page Title Bar -->
+        <div class="page-title-bar">
+          <h1>Detail Buku</h1>
+          <span class="book-id-pill">Get The Book · Library</span>
+        </div>
+
+        <div id="alertBox" class="alert hidden" role="status" aria-live="polite"></div>
+
+        <!-- BAND 1: SPLIT EDITORIAL HERO -->
+        <section class="hero-card">
+          <div class="hero-cover">
+            <div class="cover-frame cover-placeholder">
+              <img id="heroCoverImg" src="" alt="Sampul Buku"
+                style="display: none; width: 100%; height: 100%; object-fit: cover;" />
+              <div id="heroCoverFallback"
+                style="display: flex; flex-direction: column; align-items: center; gap: 10px;">
+                <span class="material-symbols-outlined" style="font-size: 48px;">menu_book</span>
+                <span class="cover-placeholder-text">Sampul Buku</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-body">
+            <div id="bookSummary" class="book-summary">
+              <p class="muted">Pilih buku dari daftar di sebelah kiri untuk melihat detail dan menulis ulasan.</p>
+            </div>
+
+            <div class="hero-footer">
+              <div class="hero-meta-pair">
+                <div>
+                  <span class="meta-label">Stok Tersedia</span>
+                  <span id="heroStock" class="meta-value">-</span>
+                </div>
+                <div>
+                  <span class="meta-label">Tahun Terbit</span>
+                  <span id="heroYear" class="meta-value">-</span>
+                </div>
+              </div>
+              <button type="button" class="btn btn-primary" onclick="alert('Fitur peminjaman segera tersedia.')">
+                <span class="material-symbols-outlined">menu_book</span>
+                <span>Pinjam Buku</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- BAND 2: BENTO GRID 3x3 INFORMASI BUKU -->
+        <section class="panel">
+          <h2 class="section-heading">Informasi Buku</h2>
+          <dl class="info-grid">
+            <div class="info-tile">
+              <dt>ID Buku</dt>
+              <dd id="infoId" class="mono">-</dd>
+            </div>
+            <div class="info-tile">
+              <dt>Penulis</dt>
+              <dd id="infoAuthor">-</dd>
+            </div>
+            <div class="info-tile">
+              <dt>Genre</dt>
+              <dd id="infoGenre">-</dd>
+            </div>
+            <div class="info-tile">
+              <dt>Tahun Terbit</dt>
+              <dd id="infoYear">-</dd>
+            </div>
+            <div class="info-tile">
+              <dt>ISBN/ISSN</dt>
+              <dd id="infoIsbn" class="mono">-</dd>
+            </div>
+            <div class="info-tile">
+              <dt>Bahasa</dt>
+              <dd id="infoLanguage">-</dd>
+            </div>
+          </dl>
+        </section>
+
+        <!-- BAND 3: REVIEW BUKU (SPLIT 5/7) -->
+        <section class="panel">
+          <div class="panel-header">
+            <h2 class="section-heading" style="margin: 0;">Review Buku</h2>
+            <span id="reviewCountBadge" class="badge">0 ulasan</span>
+          </div>
+
+          <div class="review-split">
+            <!-- KOLOM KIRI: Rating Summary + Progress Bars 5-1 -->
+            <div class="rating-summary-card">
+              <div>
+                <div class="rating-big"
+                  style="flex-direction: row; align-items: baseline; justify-content: center; gap: 6px;">
+                  <span class="material-symbols-outlined filled"
+                    style="color: var(--star); font-size: 32px; align-self: center;">star</span>
+                  <div class="rating-big-score">0.0</div>
+                  <span class="muted small" style="font-size: 1rem;">/ 5</span>
+                </div>
+                <div class="muted small" style="text-align: center; margin-top: 6px;">Distribusi rating buku</div>
+              </div>
+
+              <div class="dist-list">
+                <div class="dist-row">
+                  <span class="dist-label">5 <span class="material-symbols-outlined filled star-sm">star</span></span>
+                  <div class="dist-track">
+                    <div class="dist-fill" style="width: 0%;"></div>
+                  </div>
+                  <span class="dist-pct">0</span>
+                </div>
+                <div class="dist-row">
+                  <span class="dist-label">4 <span class="material-symbols-outlined filled star-sm">star</span></span>
+                  <div class="dist-track">
+                    <div class="dist-fill" style="width: 0%;"></div>
+                  </div>
+                  <span class="dist-pct">0</span>
+                </div>
+                <div class="dist-row">
+                  <span class="dist-label">3 <span class="material-symbols-outlined filled star-sm">star</span></span>
+                  <div class="dist-track">
+                    <div class="dist-fill" style="width: 0%;"></div>
+                  </div>
+                  <span class="dist-pct">0</span>
+                </div>
+                <div class="dist-row">
+                  <span class="dist-label">2 <span class="material-symbols-outlined filled star-sm">star</span></span>
+                  <div class="dist-track">
+                    <div class="dist-fill" style="width: 0%;"></div>
+                  </div>
+                  <span class="dist-pct">0</span>
+                </div>
+                <div class="dist-row">
+                  <span class="dist-label">1 <span class="material-symbols-outlined filled star-sm">star</span></span>
+                  <div class="dist-track">
+                    <div class="dist-fill" style="width: 0%;"></div>
+                  </div>
+                  <span class="dist-pct">0</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- KOLOM KANAN: Form Tulis Review + Daftar Ulasan Dinamis -->
+            <div class="review-right-col">
+              <div class="write-review-card">
+                <h3 class="sub-heading">Tulis Review</h3>
+                <form id="createReviewForm" class="review-form" novalidate>
+                  <div class="form-group">
+                    <label>Rating (1–5)</label>
+                    <div class="star-picker" id="createStarPicker" role="radiogroup" aria-label="Rating buku"></div>
+                    <input type="hidden" id="createRating" value="5" />
+                  </div>
+
+                  <div class="form-group">
+                    <div class="label-row">
+                      <label for="createComment">Komentar Ulasan</label>
+                      <span id="createCharCount" class="char-count">0 / 1000</span>
+                    </div>
+                    <textarea id="createComment" rows="3"
+                      placeholder="Tulis ulasan Anda (minimal 10 karakter, maksimal 1000 karakter)..."></textarea>
+                  </div>
+
+                  <div class="form-actions">
+                    <button type="submit" class="btn btn-primary btn-sm">
+                      <span class="material-symbols-outlined">send</span>
+                      <span>Kirim Review</span>
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <div id="reviewList" class="review-list">
+                <p class="muted">Memuat ulasan...</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Custom Modal Konfirmasi Hapus -->
+  <div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-card">
+      <div class="modal-icon">
+        <span class="material-symbols-outlined">delete_forever</span>
+      </div>
+      <h3 id="confirmTitle" class="modal-title">Hapus Review?</h3>
+      <p id="confirmMessage" class="modal-message">
+        Yakin ingin menghapus review ini secara permanen? Tindakan ini tidak dapat dibatalkan.
+      </p>
+      <div class="modal-actions">
+        <button id="confirmCancelBtn" type="button" class="btn btn-ghost">Batal</button>
+        <button id="confirmOkBtn" type="button" class="btn btn-danger">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+
+  <!-- Script Tambahan: Tombol Tutup Notifikasi + Sinkronisasi Informasi Buku, Sampul, Sinopsis, Thumbnail Sidebar, Rating Bar & Profile Dropdown -->
+  <script>
+    (function () {
+      // 1. Tombol Tutup (×) pada Alert Notifikasi
+      const alertBox = document.getElementById('alertBox');
+      function attachCloseButton() {
+        if (!alertBox || alertBox.classList.contains('hidden')) return;
+        if (alertBox.querySelector('.alert-close')) return;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'alert-close';
+        btn.setAttribute('aria-label', 'Tutup notifikasi');
+        btn.innerHTML = '&times;';
+        btn.addEventListener('click', function () {
+          alertBox.classList.add('hidden');
+        });
+        alertBox.appendChild(btn);
+      }
+      if (alertBox) {
+        new MutationObserver(attachCloseButton).observe(alertBox, {
+          childList: true,
+          attributes: true,
+          attributeFilter: ['class'],
+        });
+        attachCloseButton();
+      }
+
+      // 2. Metadata Pelengkap + Sampul Lokal + Sinopsis untuk 5 Buku
+      const BOOK_META = {
+        '1': {
+          year: '2005', isbn: '979-3062-79-7', lang: 'Bahasa Indonesia', stock: '12',
+          cover: '/images/laskar-pelangi.jpg',
+          synopsis: 'Kisah persahabatan sepuluh anak dari keluarga sederhana di Pulau Belitung yang berjuang mempertahankan sekolah tua mereka. Dengan semangat pantang menyerah dan bimbingan guru yang tulus, mereka berani bermimpi melampaui keterbatasan.'
+        },
+        '2': {
+          year: '1980', isbn: '979-97312-3-2', lang: 'Bahasa Indonesia', stock: '8',
+          cover: '/images/bumi-manusia.jpg',
+          synopsis: 'Berlatar Hindia Belanda awal abad ke-20, Minke, seorang pelajar pribumi yang cerdas, jatuh cinta pada Annelies dan berhadapan dengan ketidakadilan hukum kolonial. Sebuah kisah klasik tentang martabat, cinta, dan kesadaran berbangsa.'
+        },
+        '3': {
+          year: '2011', isbn: '978-602-424-416-3', lang: 'Bahasa Indonesia', stock: '5',
+          cover: '/images/sapiens.jpg',
+          synopsis: 'Yuval Noah Harari menelusuri perjalanan panjang manusia dari zaman purba hingga era modern. Buku ini mengulas bagaimana bahasa, budaya, sains, dan kepercayaan bersama membentuk peradaban yang kita kenal hari ini.'
+        },
+        '4': {
+          year: '2008', isbn: '978-0-13-235088-4', lang: 'Bahasa Inggris', stock: '7',
+          cover: '/images/clean-code.jpg',
+          synopsis: 'Panduan praktis bagi programmer untuk menulis kode yang rapi, mudah dibaca, dan gampang dirawat. Dilengkapi prinsip, pola, serta studi kasus nyata untuk mengubah kode berantakan menjadi perangkat lunak berkualitas.'
+        },
+        '5': {
+          year: '2011', isbn: '978-602-8758-43-1', lang: 'Bahasa Indonesia', stock: '10',
+          cover: '/images/algoritma-pemrograman.jpg',
+          synopsis: 'Membahas dasar-dasar logika pemrograman, struktur kontrol, array, hingga teknik pemecahan masalah secara sistematis. Cocok sebagai pegangan mahasiswa dan pemula untuk membangun fondasi kuat di bidang ilmu komputer.'
+        },
+      };
+
+      const summary = document.getElementById('bookSummary');
+      const reviewList = document.getElementById('reviewList');
+      const bookList = document.getElementById('bookList');
+
+      function syncBookUI() {
+        if (!summary) return;
+        const titleEl = summary.querySelector('h2');
+        const metaEl = summary.querySelector('.book-meta-row') || summary.querySelector('p');
+        if (!titleEl || !metaEl) return;
+
+        // Ambil ID buku dari item aktif di sidebar
+        const activeItem = document.querySelector('.book-item.active .book-item-title');
+        const idMatch = activeItem ? activeItem.textContent.trim().match(/^(\d+)\./) : null;
+        const idNum = idMatch ? idMatch[1] : '1';
+        const meta = BOOK_META[idNum] || { year: '-', isbn: '-', lang: 'Bahasa Indonesia', stock: '-', cover: '', synopsis: '' };
+
+        const title = titleEl.textContent.trim();
+        const authorEl = metaEl.querySelector('.book-author');
+        const genreEl = metaEl.querySelector('.book-genre-pill');
+        let author = '-';
+        let genre = '-';
+        if (authorEl || genreEl) {
+          author = authorEl ? authorEl.textContent.trim() : '-';
+          genre = genreEl ? genreEl.textContent.trim() : '-';
+        } else {
+          const parts = metaEl.textContent.split('·').map((s) => s.trim());
+          author = parts[0] || '-';
+          genre = parts[1] || '-';
+        }
+
+        // Sisipkan badge status ketersediaan di atas judul buku
+        const titleContainer = titleEl.parentElement;
+        if (titleContainer && !document.getElementById('heroStatusBadge')) {
+          const badge = document.createElement('span');
+          badge.id = 'heroStatusBadge';
+          badge.className = 'hero-status-badge';
+          badge.innerHTML = '<span class="dot"></span> Tersedia';
+          titleContainer.insertBefore(badge, titleEl);
+        }
+
+        const set = (id, val) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = val;
+        };
+
+        set('heroStock', meta.stock !== '-' ? `${meta.stock} eksemplar` : '-');
+        set('heroYear', meta.year);
+        set('infoId', `B00${idNum}`);
+        set('infoTitle', title);
+        set('infoAuthor', author);
+        set('infoGenre', genre);
+        set('infoYear', meta.year);
+        set('infoIsbn', meta.isbn);
+        set('infoLanguage', meta.lang);
+        set('infoStock', meta.stock);
+        set('infoStatus', 'Tersedia');
+
+        // Sisipkan atau perbarui paragraf sinopsis tanpa memicu infinite loop
+        let synEl = document.getElementById('heroSynopsis');
+        if (!synEl) {
+          synEl = document.createElement('p');
+          synEl.id = 'heroSynopsis';
+          synEl.className = 'hero-synopsis';
+          summary.appendChild(synEl);
+        }
+        if (synEl.textContent !== (meta.synopsis || '')) {
+          synEl.textContent = meta.synopsis || '';
+        }
+
+        // Update Gambar Sampul Buku
+        const coverImg = document.getElementById('heroCoverImg');
+        const coverFallback = document.getElementById('heroCoverFallback');
+        if (coverImg && coverFallback) {
+          if (meta.cover) {
+            coverImg.onload = () => {
+              coverImg.style.display = 'block';
+              coverFallback.style.display = 'none';
+            };
+            coverImg.onerror = () => {
+              coverImg.style.display = 'none';
+              coverFallback.style.display = 'flex';
+            };
+            coverImg.src = meta.cover;
+            coverImg.alt = `Sampul buku ${title}`;
+          } else {
+            coverImg.style.display = 'none';
+            coverFallback.style.display = 'flex';
+          }
+        }
+      }
+
+      // 3. Hitung ulang skor & progress bar bintang 5–1 dari reviewList asli
+      function syncRatingDistribution() {
+        if (!reviewList) return;
+        const cards = reviewList.querySelectorAll('.review-card');
+        const counts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+        let total = 0;
+        let sum = 0;
+
+        cards.forEach((card) => {
+          const starEl = card.querySelector('.review-stars');
+          if (!starEl) return;
+          const filled = (starEl.textContent.match(/★/g) || []).length;
+          if (filled >= 1 && filled <= 5) {
+            counts[filled]++;
+            total++;
+            sum += filled;
+          }
+        });
+
+        const bigScore = document.querySelector('.rating-big-score');
+        if (bigScore) bigScore.textContent = total > 0 ? (sum / total).toFixed(1) : '0.0';
+
+        const rows = document.querySelectorAll('.dist-row');
+        [5, 4, 3, 2, 1].forEach((star, idx) => {
+          const row = rows[idx];
+          if (!row) return;
+          const pct = total > 0 ? Math.round((counts[star] / total) * 100) : 0;
+          const fill = row.querySelector('.dist-fill');
+          const pctEl = row.querySelector('.dist-pct');
+          if (fill) fill.style.width = `${pct}%`;
+          if (pctEl) pctEl.textContent = `${counts[star]}`;
+        });
+      }
+
+      // 4. Sisipkan Thumbnail Sampul Buku ke Daftar Buku Sidebar
+      function injectThumbnails() {
+        if (!bookList) return;
+        const items = bookList.querySelectorAll('.book-item');
+        items.forEach((item) => {
+          if (item.querySelector('.book-thumb-frame')) return;
+
+          const titleEl = item.querySelector('.book-item-title');
+          if (!titleEl) return;
+
+          const text = titleEl.textContent.trim();
+          const idMatch = text.match(/^(\d+)\.\s*(.*)/);
+          const idNum = idMatch ? idMatch[1] : '1';
+          const cleanTitle = idMatch ? idMatch[2] : text;
+          const meta = BOOK_META[idNum] || { cover: '' };
+
+          const metaEl = item.querySelector('.book-item-meta');
+          const metaText = metaEl ? metaEl.textContent : '';
+
+          item.innerHTML = `
+            <div class="book-thumb-frame">
+              ${meta.cover ? `
+                <img class="book-thumb-img" src="${meta.cover}" alt="${cleanTitle}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+              ` : ''}
+              <span class="material-symbols-outlined book-thumb-fallback" style="${meta.cover ? 'display:none;' : ''}">menu_book</span>
+            </div>
+            <div class="book-item-content">
+              <div class="book-item-title">${text}</div>
+              <div class="book-item-meta">${metaText}</div>
+            </div>
+          `;
+        });
+      }
+
+      // 5. Custom Profile Dropdown di Header
+      const userMenuBtn = document.getElementById('userMenuBtn');
+      const userDropdown = document.getElementById('userDropdown');
+      const userSelect = document.getElementById('userSelect');
+      const userAvatar = document.getElementById('userAvatar');
+      const userShortName = document.getElementById('userShortName');
+      const USER_LABELS = {
+        '1': { name: 'Rakha', initial: 'R' },
+        '2': { name: 'Budi', initial: 'B' },
+        '3': { name: 'Siti', initial: 'S' },
+      };
+
+      if (userMenuBtn && userDropdown && userSelect) {
+        userMenuBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const isOpen = !userDropdown.classList.contains('hidden');
+          userDropdown.classList.toggle('hidden', isOpen);
+          userMenuBtn.setAttribute('aria-expanded', String(!isOpen));
+        });
+
+        userDropdown.querySelectorAll('.user-option').forEach((opt) => {
+          opt.addEventListener('click', () => {
+            const uid = opt.getAttribute('data-user-id');
+            if (!uid) return;
+
+            userSelect.value = uid;
+            userSelect.dispatchEvent(new Event('change'));
+
+            const info = USER_LABELS[uid] || { name: 'User', initial: 'U' };
+            if (userAvatar) userAvatar.textContent = info.initial;
+            if (userShortName) userShortName.textContent = info.name;
+
+            userDropdown.querySelectorAll('.user-option').forEach((b) => b.classList.remove('active'));
+            opt.classList.add('active');
+            userDropdown.classList.add('hidden');
+            userMenuBtn.setAttribute('aria-expanded', 'false');
+          });
+        });
+
+        document.addEventListener('click', (e) => {
+          if (!userMenuBtn.contains(e.target) && !userDropdown.contains(e.target)) {
+            userDropdown.classList.add('hidden');
+            userMenuBtn.setAttribute('aria-expanded', 'false');
+          }
+        });
+      }
+
+      // Observer aman: disconnect sementara saat memodifikasi #bookSummary
+      const summaryObserver = new MutationObserver(() => {
+        summaryObserver.disconnect();
+        syncBookUI();
+        summaryObserver.observe(summary, { childList: true, subtree: true });
+      });
+
+      if (summary) {
+        summaryObserver.observe(summary, { childList: true, subtree: true });
+      }
+      if (reviewList) {
+        new MutationObserver(syncRatingDistribution).observe(reviewList, { childList: true, subtree: true });
+      }
+      if (bookList) {
+        new MutationObserver(injectThumbnails).observe(bookList, { childList: true });
+      }
+
+      syncBookUI();
+      syncRatingDistribution();
+      injectThumbnails();
+    })();
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,26 @@
+{
+  "name": "get-the-book-review-api",
+  "version": "1.0.0",
+  "description": "Modul Review Buku - Get The Book (SRS Kelompok 2). REST API CRUD Node.js + Express + MySQL.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "seed": "node src/db/runSeed.js"
+  },
+  "keywords": [
+    "nodejs",
+    "express",
+    "mysql",
+    "crud",
+    "rest-api",
+    "perpustakaan"
+  ],
+  "author": "Rakha Aldo Nirwasita (6026261024)",
+  "license": "MIT",
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "mysql2": "^3.11.5"
+  }
+}

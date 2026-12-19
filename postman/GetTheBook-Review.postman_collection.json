@@ -1,0 +1,296 @@
+{
+  "info": {
+    "_postman_id": "9f1c2a74-3b8d-4c5e-9a1f-getthebook01",
+    "name": "Get The Book - Modul Review Buku",
+    "description": "Collection untuk menguji REST API CRUD modul Review Buku.\n\nCara pakai:\n1. Jalankan server (npm start) dan pastikan MySQL aktif.\n2. Jalankan seed: npm run seed.\n3. Import collection ini, lalu sesuaikan variable base_url bila perlu.\n\nAutentikasi dummy: setiap request membawa header x-user-id.\n  1 = rakha (peminjam, eligible review buku 1 & 2)\n  2 = budi  (peminjam, eligible review buku 1 & 4)\n  3 = siti  (peminjam, TIDAK punya riwayat pinjam)\n  4 = admin",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "0. Health Check",
+      "item": [
+        {
+          "name": "Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{base_url}}/health", "host": ["{{base_url}}"], "path": ["health"] }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "1. UC-02 Melihat Review",
+      "item": [
+        {
+          "name": "Lihat review buku 1 (ada 2 ulasan)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "x-user-id", "value": "{{user_rakha}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/reviews?book_id=1",
+              "host": ["{{base_url}}"], "path": ["api", "reviews"],
+              "query": [{ "key": "book_id", "value": "1" }]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Alt flow: buku 5 belum punya ulasan",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "x-user-id", "value": "{{user_rakha}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/reviews?book_id=5",
+              "host": ["{{base_url}}"], "path": ["api", "reviews"],
+              "query": [{ "key": "book_id", "value": "5" }]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Exc flow: buku tidak ditemukan (404)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "x-user-id", "value": "{{user_rakha}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/reviews?book_id=999",
+              "host": ["{{base_url}}"], "path": ["api", "reviews"],
+              "query": [{ "key": "book_id", "value": "999" }]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Exc flow: tanpa autentikasi (401)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/reviews?book_id=1",
+              "host": ["{{base_url}}"], "path": ["api", "reviews"],
+              "query": [{ "key": "book_id", "value": "1" }]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "2. UC-01 Membuat Review",
+      "item": [
+        {
+          "name": "Buat review valid (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "x-user-id", "value": "{{user_rakha}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"book_id\": 2,\n  \"rating\": 5,\n  \"komentar\": \"Karya Pram yang luar biasa, penggambaran kolonialnya tajam sekali.\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/reviews", "host": ["{{base_url}}"], "path": ["api", "reviews"] }
+          },
+          "response": []
+        },
+        {
+          "name": "FR-02: duplikat review (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "x-user-id", "value": "{{user_rakha}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"book_id\": 1,\n  \"rating\": 4,\n  \"komentar\": \"Coba kasih review lagi untuk buku yang sama\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/reviews", "host": ["{{base_url}}"], "path": ["api", "reviews"] }
+          },
+          "response": []
+        },
+        {
+          "name": "FR-02: siti tanpa riwayat pinjam (422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "x-user-id", "value": "{{user_siti}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"book_id\": 1,\n  \"rating\": 4,\n  \"komentar\": \"Siti coba review padahal tidak pernah pinjam\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/reviews", "host": ["{{base_url}}"], "path": ["api", "reviews"] }
+          },
+          "response": []
+        },
+        {
+          "name": "FR-02: buku masih dipinjam (422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "x-user-id", "value": "{{user_rakha}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"book_id\": 3,\n  \"rating\": 4,\n  \"komentar\": \"Masih dipinjam, seharusnya belum boleh direview\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/reviews", "host": ["{{base_url}}"], "path": ["api", "reviews"] }
+          },
+          "response": []
+        },
+        {
+          "name": "FR-01: rating/komentar tidak valid (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "x-user-id", "value": "{{user_rakha}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"book_id\": 2,\n  \"rating\": 9,\n  \"komentar\": \"pendek\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/reviews", "host": ["{{base_url}}"], "path": ["api", "reviews"] }
+          },
+          "response": []
+        },
+        {
+          "name": "FR-03: spam simbol berlebihan (422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "x-user-id", "value": "{{user_budi}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"book_id\": 4,\n  \"rating\": 5,\n  \"komentar\": \"######################################################################\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/reviews", "host": ["{{base_url}}"], "path": ["api", "reviews"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Aktor salah: admin membuat review (403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "x-user-id", "value": "{{user_admin}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"book_id\": 1,\n  \"rating\": 5,\n  \"komentar\": \"Admin ikutan review padahal tidak boleh\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/reviews", "host": ["{{base_url}}"], "path": ["api", "reviews"] }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "3. UC-03 Mengubah Review",
+      "item": [
+        {
+          "name": "Ubah review milik sendiri (200)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "x-user-id", "value": "{{user_rakha}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 4,\n  \"komentar\": \"Setelah dipikir ulang, empat bintang lebih fair untuk buku ini.\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/reviews/3", "host": ["{{base_url}}"], "path": ["api", "reviews", "3"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Ubah review orang lain (403)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "x-user-id", "value": "{{user_budi}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 1,\n  \"komentar\": \"Coba ubah review orang lain ya hihi\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/api/reviews/3", "host": ["{{base_url}}"], "path": ["api", "reviews", "3"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Ubah review tidak ada (404)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "x-user-id", "value": "{{user_rakha}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"rating\": 5,\n  \"komentar\": \"Review ini sebenarnya tidak ada di database\"\n}" },
+            "url": { "raw": "{{base_url}}/api/reviews/999", "host": ["{{base_url}}"], "path": ["api", "reviews", "999"] }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "4. UC-04 Menghapus Review",
+      "item": [
+        {
+          "name": "Hapus review orang lain (403)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "x-user-id", "value": "{{user_budi}}" }],
+            "url": { "raw": "{{base_url}}/api/reviews/1", "host": ["{{base_url}}"], "path": ["api", "reviews", "1"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Admin hapus review (200)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "x-user-id", "value": "{{user_admin}}" }],
+            "url": { "raw": "{{base_url}}/api/reviews/1", "host": ["{{base_url}}"], "path": ["api", "reviews", "1"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Hapus review milik sendiri (200)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "x-user-id", "value": "{{user_budi}}" }],
+            "url": { "raw": "{{base_url}}/api/reviews/2", "host": ["{{base_url}}"], "path": ["api", "reviews", "2"] }
+          },
+          "response": []
+        },
+        {
+          "name": "Hapus review tidak ada (404)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "x-user-id", "value": "{{user_rakha}}" }],
+            "url": { "raw": "{{base_url}}/api/reviews/999", "host": ["{{base_url}}"], "path": ["api", "reviews", "999"] }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:3000" },
+    { "key": "user_rakha", "value": "1" },
+    { "key": "user_budi", "value": "2" },
+    { "key": "user_siti", "value": "3" },
+    { "key": "user_admin", "value": "4" }
+  ]
+}
