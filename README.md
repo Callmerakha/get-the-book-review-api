@@ -128,7 +128,6 @@ lewat **header `x-user-id`**:
 | 1 | rakha | peminjam | pernah pinjam & kembali buku 1, 2; sedang pinjam buku 3 |
 | 2 | budi | peminjam | pernah pinjam & kembali buku 1, 4 |
 | 3 | siti | peminjam | **tidak punya riwayat pinjam** (untuk uji FR-02) |
-| 4 | admin | admin | boleh lihat/ubah(moderasi)/hapus semua review |
 
 ## 6. Daftar Endpoint
 
