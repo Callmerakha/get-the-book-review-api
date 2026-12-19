@@ -210,22 +210,3 @@ Format response error selalu konsisten:
    header `x-user-id` di tiap request — tinggal **Send** berurutan.
 4. Urutan folder mengikuti alur demo: health → lihat → buat (kasus sukses &
    gagal) → ubah → hapus. Jalankan `npm run seed` lagi bila data habis terhapus.
-
-## 9. Pengujian Otomatis (opsional)
-
-```bash
-bash tests/test.sh   # butuh curl; server harus sedang berjalan
-```
-
-Menjalankan 22 skenario (normal, alternate, dan exceptional flow) dan
-melaporkan PASS/FAIL tiap skenario.
-
-## 10. Rekomendasi Alur Demo ke Dosen
-
-1. `GET /api/reviews?book_id=1` — tampilkan daftar + rata-rata rating.
-2. `GET /api/reviews?book_id=5` — alternate flow "Belum ada ulasan...".
-3. `POST` review valid (201), lalu ulangi (409) — bukti FR-02.
-4. `POST` sebagai siti (422) — bukti precondition riwayat peminjaman.
-5. `POST` dengan komentar spam `#####...` (422) — bukti FR-03.
-6. `PUT` review milik orang lain (403) lalu milik sendiri (200).
-7. `DELETE` sebagai admin (200) — bukti peran admin dari CRUD matrix.
