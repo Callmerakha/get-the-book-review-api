@@ -21,7 +21,7 @@ INSERT INTO users (id, nama, email, username, role, status) VALUES
 (1, 'Rakha Aldo',      'rakha@example.com',  'rakha',   'peminjam', 'aktif'),
 (2, 'Budi Santoso',    'budi@example.com',   'budi',    'peminjam', 'aktif'),
 (3, 'Siti Lestari',    'siti@example.com',   'siti',    'peminjam', 'aktif'),
-(4, 'Admin Perpustakaan', 'admin@example.com', 'admin', 'admin',    'aktif');
+(4, 'administrator - admin', 'admin@example.com', 'admin', 'admin', 'aktif');
 
 -- ------------------------------------------------------------
 -- Data Buku

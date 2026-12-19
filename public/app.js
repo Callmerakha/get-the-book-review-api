@@ -4,6 +4,7 @@ const DEMO_USERS = {
   1: { id: 1, role: 'peminjam', hint: 'Pernah pinjam & kembali buku 1, 2; sedang pinjam buku 3' },
   2: { id: 2, role: 'peminjam', hint: 'Pernah pinjam & kembali buku 1, 4' },
   3: { id: 3, role: 'peminjam', hint: 'Tidak punya riwayat pinjam (uji FR-02)' },
+  4: { id: 4, role: 'admin', hint: 'Administrator — hanya dapat menghapus review semua pengguna' },
 };
 
 const state = {
@@ -228,12 +229,12 @@ function renderBookSummary(data) {
 
 function canEditReview(review) {
   const user = DEMO_USERS[state.userId];
-  return user && review.user_id === user.id; // hanya pemilik ulasan
+  return user && user.role === 'peminjam' && review.user_id === user.id;
 }
 
 function canDeleteReview(review) {
   const user = DEMO_USERS[state.userId];
-  return user && (review.user_id === user.id); // hanya pemilik ulasan
+  return user && (user.role === 'admin' || review.user_id === user.id);
 }
 
 function renderReviews(data) {
@@ -463,6 +464,14 @@ function updateCharCount() {
   els.createCharCount.textContent = `${len} / 1000`;
 }
 
+function updateRoleUI() {
+  const user = DEMO_USERS[state.userId];
+  const writeReviewCard = els.createForm.closest('.write-review-card');
+  if (writeReviewCard) {
+    writeReviewCard.classList.toggle('hidden', user?.role === 'admin');
+  }
+}
+
 function init() {
   renderUserHint();
   renderStarPicker(els.createStarPicker, els.createRating.value, (val) => {
@@ -475,6 +484,7 @@ function init() {
     state.editingReviewId = null;
     hideAlert();
     renderUserHint();
+    updateRoleUI();
     loadReviews();
   });
 
@@ -486,6 +496,7 @@ function init() {
   });
 
   loadBooks();
+  updateRoleUI();
 }
 
 init();

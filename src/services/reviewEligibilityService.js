@@ -55,9 +55,24 @@ async function ensureCreateAllowed({ user, bookId, rating, komentar }) {
 }
 
 function ensureCanManageReview(user, review, action) {
-  if (user.role !== 'admin' && review.user_id !== user.id) {
-    const actionText = action === 'delete' ? 'menghapus' : 'mengubah';
-    throw new ServiceError(403, `Anda hanya dapat ${actionText} review milik Anda sendiri.`);
+  if (action === 'update') {
+    if (user.role !== 'peminjam' || review.user_id !== user.id) {
+      throw new ServiceError(
+        403,
+        'Hanya peminjam dapat mengubah review milik sendiri.'
+      );
+    }
+    return;
+  }
+
+  if (action === 'delete') {
+    if (user.role === 'admin') return;
+    if (user.role === 'peminjam' && review.user_id === user.id) return;
+
+    throw new ServiceError(
+      403,
+      'Anda hanya dapat menghapus review milik Anda sendiri.'
+    );
   }
 }
 

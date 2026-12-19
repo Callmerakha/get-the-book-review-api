@@ -128,7 +128,7 @@ lewat **header `x-user-id`**:
 | 1 | rakha | peminjam | pernah pinjam & kembali buku 1, 2; sedang pinjam buku 3 |
 | 2 | budi | peminjam | pernah pinjam & kembali buku 1, 4 |
 | 3 | siti | peminjam | **tidak punya riwayat pinjam** (untuk uji FR-02) |
-| 4 | admin | admin | boleh lihat/ubah(moderasi)/hapus semua review |
+| 4 | administrator - admin | admin | boleh melihat dan menghapus semua review; tidak dapat membuat atau mengubah |
 
 ## 6. Daftar Endpoint
 
@@ -140,8 +140,8 @@ Base URL: `http://localhost:3000`
 | GET | `/api/reviews?book_id={id}` | peminjam & admin | UC-02 Melihat review per buku (+ rata-rata rating) |
 | GET | `/api/reviews/{id}` | peminjam & admin | detail satu review |
 | POST | `/api/reviews` | peminjam | UC-01 Membuat review — body: `{book_id, rating, komentar}` |
-| PUT | `/api/reviews/{id}` | peminjam (milik sendiri) / admin | UC-03 Mengubah review — body: `{rating, komentar}` |
-| DELETE | `/api/reviews/{id}` | peminjam (milik sendiri) / admin | UC-04 Menghapus review |
+| PUT | `/api/reviews/{id}` | peminjam (milik sendiri) | UC-03 Mengubah review — body: `{rating, komentar}` |
+| DELETE | `/api/reviews/{id}` | peminjam (milik sendiri) / admin | UC-04 Menghapus review; admin dapat menghapus semua |
 
 ### Contoh request — membuat review
 
@@ -195,7 +195,7 @@ Format response error selalu konsisten:
 | 201 | review berhasil dibuat |
 | 400 | validasi input gagal — FR-01 (rating bukan 1–5, komentar <10 atau >1000 karakter) |
 | 401 | header `x-user-id` tidak ada / user tidak dikenal |
-| 403 | melanggar hak akses — bukan pemilik review, admin membuat review |
+| 403 | melanggar hak akses — bukan pemilik review, admin membuat/mengubah review |
 | 404 | buku/review tidak ditemukan |
 | 409 | FR-02: user sudah mereview buku tersebut |
 | 422 | aturan bisnis — FR-02 (belum pernah meminjam/mengembalikan), FR-03 (spam) |

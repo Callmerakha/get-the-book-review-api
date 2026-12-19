@@ -67,6 +67,13 @@
                 <small>Peminjam · tanpa pinjaman</small>
               </span>
             </button>
+            <button type="button" class="user-option" data-user-id="4">
+              <span class="user-avatar sm">A</span>
+              <span>
+                <strong>administrator - admin</strong>
+                <small>Admin · hanya dapat menghapus</small>
+              </span>
+            </button>
           </div>
         </div>
 
@@ -75,6 +82,7 @@
           <option value="1">1 — Rakha Aldo (Peminjam)</option>
           <option value="2">2 — Budi Santoso (Peminjam)</option>
           <option value="3">3 — Siti Lestari (Peminjam · tanpa pinjaman)</option>
+          <option value="4">4 — administrator - admin (Admin · hanya dapat menghapus)</option>
         </select>
         <span id="userHint" class="user-hint hidden"></span>
       </div>
@@ -540,6 +548,7 @@
         '1': { name: 'Rakha', initial: 'R' },
         '2': { name: 'Budi', initial: 'B' },
         '3': { name: 'Siti', initial: 'S' },
+        '4': { name: 'Admin', initial: 'A' },
       };
 
       if (userMenuBtn && userDropdown && userSelect) {

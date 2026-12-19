@@ -29,7 +29,7 @@ echo "== UC-03 Mengubah Review =="
 r=$(curl -s -o /tmp/r.json -w "%{http_code}" -X PUT -H "x-user-id: 1" -H "Content-Type: application/json" -d '{"rating":4,"komentar":"Setelah dipikir ulang, empat bintang lebih fair untuk buku ini."}' "$B/api/reviews/3"); check "Ubah review milik sendiri -> 200" 200 "$r" "$(grep -o 'berhasil diperbarui' /tmp/r.json)"
 r=$(curl -s -o /tmp/r.json -w "%{http_code}" -X PUT -H "x-user-id: 2" -H "Content-Type: application/json" -d '{"rating":1,"komentar":"Coba ubah review orang lain ya hihi"}' "$B/api/reviews/3"); check "Ubah review orang lain -> 403" 403 "$r" "$(head -c 100 /tmp/r.json)"
 r=$(curl -s -o /tmp/r.json -w "%{http_code}" -X PUT -H "x-user-id: 1" -H "Content-Type: application/json" -d '{"rating":0,"komentar":"x"}' "$B/api/reviews/999"); check "Ubah review tidak ada -> 404" 404 "$r" "$(head -c 100 /tmp/r.json)"
-r=$(curl -s -o /tmp/r.json -w "%{http_code}" -X PUT -H "x-user-id: 4" -H "Content-Type: application/json" -d '{"rating":3,"komentar":"Admin boleh mengoreksi review via moderasi ya"}' "$B/api/reviews/3"); check "Admin mengubah (moderasi) -> 200" 200 "$r" "$(grep -o 'berhasil diperbarui' /tmp/r.json)"
+r=$(curl -s -o /tmp/r.json -w "%{http_code}" -X PUT -H "x-user-id: 4" -H "Content-Type: application/json" -d '{"rating":3,"komentar":"Admin tidak boleh mengoreksi review"}' "$B/api/reviews/3"); check "Admin mengubah -> 403" 403 "$r" "$(grep -o 'Hanya peminjam[^"]*' /tmp/r.json)"
 
 echo "== UC-04 Menghapus Review =="
 r=$(curl -s -o /tmp/r.json -w "%{http_code}" -X DELETE -H "x-user-id: 2" "$B/api/reviews/1"); check "Hapus review orang lain -> 403" 403 "$r" "$(head -c 100 /tmp/r.json)"
